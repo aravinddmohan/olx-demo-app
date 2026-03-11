@@ -1,7 +1,7 @@
 import Auth from "./components/Auth";
 import ItemList from "./components/ItemList";
 import Notifications from "./components/Notifications";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import useAuth from "./hooks/useAuth";
 import useItems from "./hooks/useItems";
 import useNotifications from "./hooks/useNotifications";
@@ -9,12 +9,20 @@ import useNotifications from "./hooks/useNotifications";
 import { createItem, sendInterest } from "./services/marketplaceService";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "./firebase";
+import {
+  requestNotificationPermission,
+  listenForMessages,
+} from "./services/notificationsService";
 
 function App() {
   const user = useAuth();
   const { items, loadItems } = useItems();
   const [newItem, setNewItem] = useState("");
   const notifications = useNotifications(user?.uid);
+  useEffect(() => {
+    requestNotificationPermission();
+    listenForMessages();
+  }, []);
 
   async function handleCreateItem(title) {
     if (!title.trim()) {
@@ -78,7 +86,6 @@ function App() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       handleCreateItem(newItem);
-                      setNewItem("");
                     }
                   }}
                   className="flex-1 px-3 py-2 bg-gray-900 border border-gray-600 rounded"
@@ -87,7 +94,6 @@ function App() {
                 <button
                   onClick={() => {
                     handleCreateItem(newItem);
-                    setNewItem("");
                   }}
                   className="bg-green-500 hover:bg-green-400 text-black px-4 py-2 rounded font-semibold"
                 >

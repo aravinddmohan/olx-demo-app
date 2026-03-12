@@ -16,7 +16,11 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage(function (payload) {
-  self.registration.showNotification(payload.notification.title, {
-    body: payload.notification.body,
+  console.log("FCM Background message:", payload);
+
+  const { title, body } = payload.data;
+
+  self.registration.showNotification(title, {
+    body: body,
   });
 });

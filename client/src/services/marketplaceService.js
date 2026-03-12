@@ -1,5 +1,5 @@
 import { db } from "../firebase";
-import { collection, addDoc } from "firebase/firestore";
+import { collection, addDoc, doc, getDoc } from "firebase/firestore";
 
 export async function createItem(uid, title) {
   if (!uid) {
@@ -34,5 +34,29 @@ export async function sendInterest(item, buyerId) {
     message: `Buyer ${buyerId} interested in your item`,
     read: false,
     createdAt: Date.now(),
+  });
+
+  const userRef = doc(db, "users", item.sellerId);
+  const userSnap = await getDoc(userRef);
+
+  if (!userSnap.exists()) {
+    console.log("Seller document not found");
+    return;
+  }
+
+  const sellerToken = userSnap.data().fcmToken;
+
+  console.log("Seller token:", sellerToken);
+
+  await fetch("http://localhost:5000/send-notification", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      token: sellerToken,
+      title: "New Interest 👀",
+      body: `Buyer ${buyerId} interested in your item`,
+    }),
   });
 }

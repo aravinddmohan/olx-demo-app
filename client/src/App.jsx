@@ -20,9 +20,11 @@ function App() {
   const [newItem, setNewItem] = useState("");
   const notifications = useNotifications(user?.uid);
   useEffect(() => {
-    requestNotificationPermission();
-    listenForMessages();
-  }, []);
+    if (user) {
+      requestNotificationPermission();
+      listenForMessages();
+    }
+  }, [user]);
 
   async function handleCreateItem(title) {
     if (!title.trim()) {
